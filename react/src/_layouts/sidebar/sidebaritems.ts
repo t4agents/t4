@@ -48,56 +48,6 @@ const SidebarContent: MenuItem[] = [
         ],
     },
 
-
-
-    {
-        heading: 'Accounting',
-        children: [
-            {
-                name: 'Invoice',
-                icon: 'solar:bill-list-linear',
-                id: uniqueId(),
-                url: '/app/inv/invoices',
-            },
-
-            {
-                name: 'Bank Statement',
-                icon: 'solar:card-linear',
-                id: uniqueId(),
-                url: '/app/acc/bankstatement',
-            },
-
-            {
-                name: 'Workspace',
-                icon: 'solar:ufo-linear',
-                id: uniqueId(),
-                url: '/app/acc/workspace',
-            },
-
-            {
-                name: 'Journal Entries',
-                icon: 'solar:inbox-linear',
-                id: uniqueId(),
-                url: '/app/acc/inbox',
-            },
-
-            {
-                name: 'Ledger',
-                icon: 'solar:layers-linear',
-                id: uniqueId(),
-                url: '/app/acc/ledger',
-            },
-
-            {
-                name: 'Reports',
-                icon: 'solar:chart-square-linear',
-                id: uniqueId(),
-                url: '/app/acc/reports',
-            },
-
-
-        ],
-    },
     {
         heading: 'Payroll',
         children: [
