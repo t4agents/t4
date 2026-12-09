@@ -14,6 +14,7 @@ import config from './config';
  *  3. Routing          – all pages/layouts live in the React Router data router
  *                        defined in ./routes/Router.
  */
+
 function App() {
     useAuthBootstrap();
 
