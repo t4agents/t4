@@ -1,0 +1,27 @@
+[
+    {
+        "label": "Run payroll",
+        "icon": "mdi:cash-multiple",
+        "prompt": "Start a payroll run for the current pay period."
+    },
+    {
+        "label": "T4 slips",
+        "icon": "mdi:file-document-outline",
+        "prompt": "Prepare T4 slips for the current tax year and flag any missing employee data."
+    },
+    {
+        "label": "CRA remittances",
+        "icon": "mdi:bank-transfer-out",
+        "prompt": "Show my upcoming CRA remittances (CPP, EI and income tax) and their due dates."
+    },
+    {
+        "label": "Employees",
+        "icon": "mdi:account-group-outline",
+        "prompt": "Review employee records for missing SIN, TD1 or province of employment."
+    },
+    {
+        "label": "ROE",
+        "icon": "mdi:clipboard-text-outline",
+        "prompt": "Help me prepare a Record of Employment (ROE)."
+    }
+]
