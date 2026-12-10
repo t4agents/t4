@@ -1,6 +1,6 @@
 [project]
-name = "toocore"
-version = "1.1.0"
+name = "t4"
+version = "2026.12.10"
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "alembic>=1.18.4",

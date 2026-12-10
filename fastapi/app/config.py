@@ -6,19 +6,18 @@ from functools import lru_cache
 class _Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env",env_file_encoding="utf-8",extra="ignore",)
 
-    TOO_AIVEN_ADMIN: str = ""
-    TOO_AIVEN_RLS: str = ""
-
-
-    TOO_SB_DB: str = "postgresql+asyncpg://username:pwd@local/icedb"
-    TOO_SB_pgconn: str = ""
-
+    T4_AIVEN_ADMIN: str = ""
 
     DB_CONNECT_TIMEOUT_SEC: int = 10
     DB_COMMAND_TIMEOUT_SEC: int = 20
     DB_POOL_TIMEOUT_SEC: int = 10
     DB_STATEMENT_TIMEOUT_MS: int = 20000
     DB_LOCK_TIMEOUT_MS: int = 5000
+    DB_ECHO: bool = False
+    DB_POOL_SIZE:int = 10
+    DB_POOL_MAX_OVERFLOW:int = 5
+    
+
     JWKS_URL: str = "https://pjenyfvefvgbldgdegxs.supabase.co/auth/v1/.well-known/jwks.json"
     JWKS_ISS: str = "https://pjenyfvefvgbldgdegxs.supabase.co/auth/v1"
     JWKS_AUD: str = "authenticated"
