@@ -5,6 +5,7 @@ from .t4_entry import entryRou
 from .t4_history import historyRou
 from .t4_period import periodRou
 from .t4_schedule import scheduleRou
+from .t4ai_overview import t4aiRou
 
 rouT4 = APIRouter()
 
@@ -13,3 +14,4 @@ rouT4.include_router(entryRou)
 rouT4.include_router(historyRou)
 rouT4.include_router(periodRou)
 rouT4.include_router(scheduleRou)
+rouT4.include_router(t4aiRou)

@@ -38,7 +38,7 @@ async def route_answer_langgraph(
     db: AsyncSession = Depends(get_rls_conn),
 ):
     try:
-        from app.lgraph.langgraph_search import route_and_answer as route_langgraph
+        from app.fanout.langgraph_search import route_and_answer as route_langgraph
     except Exception as exc:
         raise HTTPException(status_code=503, detail=f"LangGraph not available: {exc}") from exc
 
@@ -53,7 +53,7 @@ async def route_answer_langgraph_stream(
     db: AsyncSession = Depends(get_rls_conn),
 ):
     try:
-        from app.lgraph.langgraph_search import route_and_answer as route_langgraph
+        from app.fanout.langgraph_search import route_and_answer as route_langgraph
     except Exception as exc:
         raise HTTPException(status_code=503, detail=f"LangGraph not available: {exc}") from exc
 
