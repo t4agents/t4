@@ -1,9 +1,0 @@
-[project]
-name = "t4-dispatch"
-version = "0.1.0"
-requires-python = ">=3.11"
-dependencies = ["langgraph", "langchain", "langchain-anthropic", "langgraph-checkpoint-postgres",
-  "psycopg[binary,pool]", "fastapi", "uvicorn", "pyjwt[crypto]"]
-[tool.pytest.ini_options]
-asyncio_mode = "auto"
-pythonpath = ["."]
