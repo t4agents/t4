@@ -1,6 +1,7 @@
+from uuid import UUID
 from datetime import datetime
 
-from sqlalchemy import String, Text, BigInteger, ForeignKey, DateTime, Index
+from sqlalchemy import String, Text, BigInteger, ForeignKey, DateTime, Index, Uuid
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.sql import func
@@ -25,7 +26,7 @@ class Run(Base, BaseMixin):
 class RunEvent(Base, BaseMixin):
     __tablename__ = "run_events"
 
-    run_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("runs.iid", ondelete="CASCADE"), primary_key=True)
+    run_id: Mapped[UUID] = mapped_column(Uuid,       ForeignKey("runs.id", ondelete="CASCADE"), primary_key=True)
     seq: Mapped[int] = mapped_column(BigInteger, primary_key=True)  # 每个 run 内自增，作为 SSE id
     event: Mapped[str] = mapped_column(String(32), nullable=False)
     data: Mapped[dict] = mapped_column(JSONB, nullable=False)

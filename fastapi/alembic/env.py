@@ -6,6 +6,7 @@ from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import async_engine_from_config
 
 from app.db.models.too.ai_base import Base
+from app.db.models.t4ai import t4ai_runs
 
 from alembic import context
 
