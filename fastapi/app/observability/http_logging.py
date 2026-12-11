@@ -35,7 +35,9 @@ def add_http_logging_middleware(app: FastAPI) -> None:
     def _truncate(text: str) -> str:
         if len(text) <= max_body_chars:
             return text
-        return f"{text[:max_body_chars]} ...(truncated {len(text) - max_body_chars} chars)"
+        return (
+            f"{text[:max_body_chars]} ...(truncated {len(text) - max_body_chars} chars)"
+        )
 
     def _format_payload(raw: bytes, content_type: str) -> str:
         text = _decode_body(raw)
@@ -91,7 +93,10 @@ def add_http_logging_middleware(app: FastAPI) -> None:
             raise
 
         content_type = (response.headers.get("content-type") or "").lower()
-        is_streaming = isinstance(response, StreamingResponse) or "text/event-stream" in content_type
+        is_streaming = (
+            isinstance(response, StreamingResponse)
+            or "text/event-stream" in content_type
+        )
         if is_streaming:
             elapsed_ms = (time.perf_counter() - started_at) * 1000
             level = logging.ERROR if response.status_code >= 500 else logging.INFO
@@ -121,7 +126,6 @@ def add_http_logging_middleware(app: FastAPI) -> None:
             _format_payload(response_body, resp_content_type),
         )
         logger.info("===== HTTP %s END =====", rid)
-        
 
         return Response(
             content=response_body,
