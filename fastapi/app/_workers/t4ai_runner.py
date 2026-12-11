@@ -3,8 +3,8 @@ import asyncio
 import logging
 from uuid import UUID
 
-from app.db.repo.t4ai_repo_store import append_event, set_status
-from app.realtime.broadcast import publish
+from app.db.repo._t4ai_repo_store import append_event, set_status
+from app._realtime.broadcast import publish
 
 _log = logging.getLogger("runner")
 _tasks: dict[UUID, asyncio.Task] = {}

@@ -6,9 +6,9 @@ from fastapi import APIRouter, Header, HTTPException
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 
-from app.realtime.broadcast import subscribe, unsubscribe
-from app.workers.t4ai_runner import cancel, spawn
-from app.db.repo.t4ai_repo_store import TERMINAL, create_run, fetch_events, get_run
+from app._realtime.broadcast import subscribe, unsubscribe
+from app._workers.t4ai_runner import cancel, spawn
+from app.db.repo._t4ai_repo_store import TERMINAL, create_run, fetch_events, get_run
 
 rouSSE = APIRouter()
 
