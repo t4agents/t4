@@ -5,7 +5,7 @@ from fastapi import APIRouter
 # from .embedding import rouBI
 # from .injection import rouOcr
 # from .inv import invRou
-from .t4ai import rouSSE
+from ._t4ai import rouSSE
 # from .too import rouToo
 # from .wiki import rouWiki
 
