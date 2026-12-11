@@ -2,7 +2,7 @@ import { useMemo, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import { Icon } from '@iconify/react/dist/iconify.js';
 import quickStarts from 'src/assets/json/quick_starts.json';
-import { aiAPI } from 'src/ai/ai-api';
+import { aiAPI } from 'src/core/ai-api';
 
 type QuickStart = {
     label: string;
