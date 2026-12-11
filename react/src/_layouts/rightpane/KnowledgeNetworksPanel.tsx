@@ -71,7 +71,7 @@ export default function KnowledgeNetworksPanel({
     const statusDetail = statusDetails[status];
 
     return (
-        <aside className="fixed right-0 top-0 z-[5] hidden h-screen w-[300px] flex-col border-l border-secondary/20 bg-white dark:bg-dark lg:flex">
+        <aside className="fixed right-0 top-0 z-50 hidden h-screen w-[300px] shrink-0 flex-col overflow-y-auto border-l border-secondary/20 bg-white dark:bg-dark lg:flex">
             <header className="flex items-start justify-between gap-3 border-b border-secondary/20 px-5 py-4">
                 <div>
                     <span className="text-xs font-semibold uppercase tracking-[0.12em] text-success">

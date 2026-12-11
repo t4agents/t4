@@ -5,38 +5,30 @@ import Header from './header/Header';
 
 const FullLayout: FC = () => {
     const { pathname } = useLocation();
-    // Notes uses a full-width body so its left edge lines up with the header
-    // "Ask AI" box (px-6), instead of the centered container used elsewhere.
-    const isFluid = pathname.startsWith('/app/apps/notes');
-    const hasKnowledgePanel = pathname === '/app';
+    // 让首页和 notes 都用全宽流体布局
+    const isFluid = pathname.startsWith('/app/apps/notes') || pathname === '/app';
 
     return (
-        <>
-            <div className="flex w-full min-h-screen">
-                <div className="page-wrapper flex w-full ">
-                    {/* Header/sidebar */}
-                    <div className="hidden xl:block xl:w-[270px] xl:shrink-0">
-                        <Sidebar />
-                    </div>
-                    
-                    <div
-                        className={`body-wrapper min-w-0 flex-1 bg-white dark:bg-dark ${
-                            hasKnowledgePanel ? 'lg:mr-[300px]' : ''
-                        }`}
-                    >
-                        {/* Top Header  */}
-                        <Header />
+        <div className="flex h-screen w-full overflow-hidden bg-white dark:bg-dark">
+            {/* 左侧栏：固定高度 100% */}
+            <div className="hidden xl:block xl:w-[270px] xl:shrink-0 h-full">
+                <Sidebar />
+            </div>
 
-                        {/* Body Content  */}
-                        <div className={`${isFluid ? 'w-full' : 'container mx-auto'} px-6 py-30`}>
-                            <main className="grow font-ledger">
-                                <Outlet />
-                            </main>
-                        </div>
+            {/* 主区域：上下 Flex，Header 固定，内容撑满剩余空间 */}
+            <div className="flex flex-col min-w-0 flex-1 h-full">
+                <Header />
+                
+                {/* 内容区：如果是流式页面，直接撑满剩余空间，不滚动整个页面，而是内部滚动 */}
+                <div className={`flex-1 min-h-0 w-full ${isFluid ? 'overflow-hidden' : 'overflow-y-auto'}`}>
+                    <div className={isFluid ? 'h-full' : 'container mx-auto px-6 py-6'}>
+                        <main className="h-full">
+                            <Outlet />
+                        </main>
                     </div>
                 </div>
             </div>
-        </>
+        </div>
     );
 };
 
