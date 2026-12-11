@@ -3,6 +3,7 @@ import type { KeyboardEvent } from 'react';
 import { Icon } from '@iconify/react/dist/iconify.js';
 import quickStarts from 'src/assets/json/quick_starts.json';
 import { aiAPI } from 'src/core/ai-api';
+import KnowledgeNetworksPanel from './components/KnowledgeNetworksPanel';
 
 type QuickStart = {
     label: string;
@@ -100,87 +101,98 @@ const Overview = () => {
     };
 
     return (
-        <div className="mx-auto flex min-h-[70vh] w-full max-w-3xl flex-col items-center justify-center gap-8 px-4 py-10">
-            <h1 className="text-center text-3xl font-semibold tracking-normal text-[#172033] dark:text-white sm:text-4xl">
-                {greeting}, how are things?
-            </h1>
+        <div className="flex min-h-[70vh] w-full">
+            <section className="flex min-w-0 flex-1 items-center justify-center px-4 py-10">
+                <div className="mx-auto flex min-h-[70vh] w-full max-w-3xl flex-col items-center justify-center gap-8">
+                    <h1 className="text-center text-3xl font-semibold tracking-normal text-[#172033] dark:text-white sm:text-4xl">
+                        {greeting}, how are things?
+                    </h1>
 
-            <div className="w-full rounded-2xl border border-secondary/20 bg-white p-3 shadow-sm transition-colors focus-within:border-primary/50 dark:bg-dark">
-                <textarea
-                    ref={textareaRef}
-                    value={value}
-                    rows={2}
-                    placeholder="Ask about payroll, T4s or remittances"
-                    aria-label="Message"
-                    onChange={(event) => {
-                        setValue(event.target.value);
-                        autoGrow();
-                    }}
-                    onKeyDown={handleKeyDown}
-                    className="block max-h-60 w-full resize-none bg-transparent px-2 py-1.5 text-base text-[#172033] outline-none placeholder:text-muted-foreground dark:text-white"
-                />
+                    <div className="w-full rounded-2xl border border-secondary/20 bg-white p-3 shadow-sm transition-colors focus-within:border-primary/50 dark:bg-dark">
+                        <textarea
+                            ref={textareaRef}
+                            value={value}
+                            rows={2}
+                            placeholder="Ask about payroll, T4s or remittances"
+                            aria-label="Message"
+                            onChange={(event) => {
+                                setValue(event.target.value);
+                                autoGrow();
+                            }}
+                            onKeyDown={handleKeyDown}
+                            className="block max-h-60 w-full resize-none bg-transparent px-2 py-1.5 text-base text-[#172033] outline-none placeholder:text-muted-foreground dark:text-white"
+                        />
 
-                <div className="mt-2 flex items-center justify-between gap-3">
-                    <button
-                        type="button"
-                        aria-label="Add data"
-                        title="Add data (coming soon)"
-                        className="flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted/60 hover:text-[#172033] dark:hover:text-white"
-                    >
-                        <Icon icon="mdi:plus" className="h-5 w-5" />
-                    </button>
+                        <div className="mt-2 flex items-center justify-between gap-3">
+                            <button
+                                type="button"
+                                aria-label="Add data"
+                                title="Add data (coming soon)"
+                                className="flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted/60 hover:text-[#172033] dark:hover:text-white"
+                            >
+                                <Icon icon="mdi:plus" className="h-5 w-5" />
+                            </button>
 
-                    <div className="flex items-center gap-3">
-                        <span className="text-sm text-muted-foreground">T4 {taxYear}</span>
-                        <button
-                            type="button"
-                            aria-label="Send"
-                            disabled={!canSend}
-                            onClick={() => void handleSubmit()}
-                            className={`flex h-9 w-9 items-center justify-center rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 ${canSend
-                                    ? 'bg-primary text-white hover:bg-primary/90'
-                                    : 'cursor-not-allowed bg-muted text-muted-foreground opacity-60'
-                                }`}
-                        >
-                            <Icon icon="mdi:arrow-up" className="h-5 w-5" />
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            {(status !== 'idle' || progress.length > 0 || result || error) && (
-                <div className="w-full space-y-2 rounded-2xl border border-secondary/20 bg-white p-4 text-sm dark:bg-dark">
-                    {status === 'running' && <div className="text-muted-foreground">running…</div>}
-                    {progress.map((node, i) => (
-                        <div key={i} className="text-[#172033] dark:text-white">
-                            progress: {node}
-                        </div>
-                    ))}
-                    {result && (
-                        <div className="rounded-lg bg-muted/40 p-3">
-                            <div className="text-xs text-muted-foreground">via {result.route ?? 'default'}</div>
-                            <div className="mt-1 whitespace-pre-wrap text-[#172033] dark:text-white">
-                                {result.answer}
+                            <div className="flex items-center gap-3">
+                                <span className="text-sm text-muted-foreground">T4 {taxYear}</span>
+                                <button
+                                    type="button"
+                                    aria-label="Send"
+                                    disabled={!canSend}
+                                    onClick={() => void handleSubmit()}
+                                    className={`flex h-9 w-9 items-center justify-center rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 ${canSend
+                                            ? 'bg-primary text-white hover:bg-primary/90'
+                                            : 'cursor-not-allowed bg-muted text-muted-foreground opacity-60'
+                                        }`}
+                                >
+                                    <Icon icon="mdi:arrow-up" className="h-5 w-5" />
+                                </button>
                             </div>
                         </div>
-                    )}
-                    {error && <div className="text-red-600">error: {error}</div>}
-                </div>
-            )}
+                    </div>
 
-            <div className="flex flex-wrap items-center justify-center gap-2">
-                {QUICK_STARTS.map((item) => (
-                    <button
-                        key={item.label}
-                        type="button"
-                        onClick={() => applyPrompt(item.prompt)}
-                        className="flex items-center gap-1.5 rounded-lg bg-muted/60 px-3 py-1.5 text-sm text-[#172033] transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 dark:text-white"
-                    >
-                        <Icon icon={item.icon} className="h-4 w-4" />
-                        {item.label}
-                    </button>
-                ))}
-            </div>
+                    {(status !== 'idle' || progress.length > 0 || result || error) && (
+                        <div className="w-full space-y-2 rounded-2xl border border-secondary/20 bg-white p-4 text-sm dark:bg-dark">
+                            {status === 'running' && <div className="text-muted-foreground">running…</div>}
+                            {progress.map((node, i) => (
+                                <div key={i} className="text-[#172033] dark:text-white">
+                                    progress: {node}
+                                </div>
+                            ))}
+                            {result && (
+                                <div className="rounded-lg bg-muted/40 p-3">
+                                    <div className="text-xs text-muted-foreground">via {result.route ?? 'default'}</div>
+                                    <div className="mt-1 whitespace-pre-wrap text-[#172033] dark:text-white">
+                                        {result.answer}
+                                    </div>
+                                </div>
+                            )}
+                            {error && <div className="text-red-600">error: {error}</div>}
+                        </div>
+                    )}
+
+                    <div className="flex flex-wrap items-center justify-center gap-2">
+                        {QUICK_STARTS.map((item) => (
+                            <button
+                                key={item.label}
+                                type="button"
+                                onClick={() => applyPrompt(item.prompt)}
+                                className="flex items-center gap-1.5 rounded-lg bg-muted/60 px-3 py-1.5 text-sm text-[#172033] transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 dark:text-white"
+                            >
+                                <Icon icon={item.icon} className="h-4 w-4" />
+                                {item.label}
+                            </button>
+                        ))}
+                    </div>
+                </div>
+            </section>
+
+            <KnowledgeNetworksPanel
+                status={status}
+                progress={progress}
+                route={result?.route}
+                error={error}
+            />
         </div>
     );
 };
