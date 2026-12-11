@@ -47,10 +47,10 @@ SessionLocal = async_sessionmaker(
     autoflush=False,          # 手动控制 flush 时机
 )
 
-async def get_session() -> AsyncSession:
-    """FastAPI 依赖 / 后台 task 通用 session 工厂。"""
-    async with SessionLocal() as session:
-        yield session
+# async def get_session() -> AsyncSession:
+#     """FastAPI 依赖 / 后台 task 通用 session 工厂。"""
+#     async with SessionLocal() as session:
+#         yield session
         
 async def dispose_engine():
     await engine.dispose()

@@ -7,6 +7,8 @@ class _Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env",env_file_encoding="utf-8",extra="ignore",)
 
     T4_AIVEN_ADMIN: str = ""
+    TOO_AIVEN_ADMIN: str = ""
+    TOO_AIVEN_RLS: str = ""
 
     DB_CONNECT_TIMEOUT_SEC: int = 10
     DB_COMMAND_TIMEOUT_SEC: int = 20
