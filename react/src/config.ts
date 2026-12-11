@@ -9,10 +9,7 @@ export const config = {
     // API Configuration
     api: {
         baseUrl: import.meta.env.VITE_CORE_API,
-        // Separate "growthzone" service (invoice payments CSV, etc.) used via apiFetchGZ.
-        baseGZUrl: import.meta.env.VITE_GZ_API,
-        // baseUrl: 'https://t4app.fastapicloud.dev'
-        // baseUrl: 'http://localhost:8008',
+        t4aiURL: import.meta.env.VITE_T4UI_API,
     },
 
     // Pagination defaults
