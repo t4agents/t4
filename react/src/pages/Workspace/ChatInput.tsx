@@ -29,7 +29,7 @@ export default function ChatInput({ input, onInputChange, sending, onSend }: Cha
 
     return (
         <div className="border-t border-secondary/20 px-6 py-4">
-            <div className="rounded-2xl border border-secondary/20 bg-white p-3 shadow-sm transition-colors focus-within:border-primary/50 dark:bg-dark">
+            <div className="mx-auto w-full max-w-4xl rounded-2xl border border-secondary/20 bg-white p-3 shadow-sm transition-colors focus-within:border-primary/50 dark:bg-dark">
                 <textarea
                     ref={textareaRef}
                     value={input}
