@@ -1,11 +1,11 @@
-import { apiFetch } from "src/core/apihttp";
+import { apiFetch, apiFetchT4AI } from "src/core/apihttp";
 
 export type AiStreamEvent = (event: string, data: Record<string, unknown>) => void;
 
 export const aiAPI = {
     async postRequest(text: string, onEvent: AiStreamEvent): Promise<void> {
         // ① 创建 run，拿裸 UUID
-        const created = await apiFetch('/runs', {
+        const created = await apiFetchT4AI('/runs', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
