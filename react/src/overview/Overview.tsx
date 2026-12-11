@@ -2,15 +2,7 @@ import { useMemo, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import { Icon } from '@iconify/react/dist/iconify.js';
 import quickStarts from 'src/assets/json/quick_starts.json';
-
-/**
- * Overview (homepage)
- *
- * Chat-style entry point for the Canadian payroll (T4) workspace:
- *  - greeting
- *  - prompt box  ( "+" = future data injection entry, send = disabled until there is input )
- *  - quick-start chips that pre-fill the prompt box
- */
+import { aiAPI } from 'src/ai/ai-api';
 
 type QuickStart = {
     label: string;
@@ -27,13 +19,20 @@ const getGreeting = () => {
     return 'Evening';
 };
 
+type RunStatus = 'idle' | 'running' | 'done' | 'error';
+type Result = { route?: string; answer?: string };
+
 const Overview = () => {
     const [value, setValue] = useState('');
+    const [status, setStatus] = useState<RunStatus>('idle');
+    const [progress, setProgress] = useState<string[]>([]);
+    const [result, setResult] = useState<Result | null>(null);
+    const [error, setError] = useState<string | null>(null);
     const textareaRef = useRef<HTMLTextAreaElement>(null);
 
     const greeting = useMemo(getGreeting, []);
     const taxYear = new Date().getFullYear();
-    const canSend = value.trim().length > 0;
+    const canSend = value.trim().length > 0 && status !== 'running';
 
     const autoGrow = () => {
         const el = textareaRef.current;
@@ -44,7 +43,6 @@ const Overview = () => {
 
     const applyPrompt = (prompt: string) => {
         setValue(prompt);
-        // Wait for the value to render, then size and focus the box.
         requestAnimationFrame(() => {
             autoGrow();
             const el = textareaRef.current;
@@ -53,22 +51,51 @@ const Overview = () => {
         });
     };
 
-    const handleSubmit = () => {
+    const handleSubmit = async () => {
         if (!canSend) return;
         const message = value.trim();
 
-        // TODO: send `message` to the payroll assistant / route to the matching workflow.
-        void message;
-
         setValue('');
         requestAnimationFrame(autoGrow);
+
+        setStatus('running');
+        setProgress([]);
+        setResult(null);
+        setError(null);
+
+        try {
+            await aiAPI.postRequest(message, (event, data) => {
+                switch (event) {
+                    case 'run.started':
+                        break;
+                    case 'planner.started':
+                        setProgress((prev) => [...prev, String(data.node ?? '')]);
+                        break;
+                    case 'message.completed':
+                        setResult(data as Result);
+                        break;
+                    case 'run.completed':
+                        setStatus('done');
+                        break;
+                    case 'run.cancelled':
+                        setStatus('error');
+                        setError('cancelled');
+                        break;
+                    default:
+                        break;
+                }
+            });
+            setStatus((s) => (s === 'running' ? 'done' : s));
+        } catch (e) {
+            setError(e instanceof Error ? e.message : String(e));
+            setStatus('error');
+        }
     };
 
     const handleKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
-        // Enter sends, Shift+Enter inserts a new line.
         if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
             event.preventDefault();
-            handleSubmit();
+            void handleSubmit();
         }
     };
 
@@ -94,7 +121,6 @@ const Overview = () => {
                 />
 
                 <div className="mt-2 flex items-center justify-between gap-3">
-                    {/* Future entry point for data injection (CSV, timesheets, ROE, etc.) */}
                     <button
                         type="button"
                         aria-label="Add data"
@@ -110,18 +136,37 @@ const Overview = () => {
                             type="button"
                             aria-label="Send"
                             disabled={!canSend}
-                            onClick={handleSubmit}
-                            className={`flex h-9 w-9 items-center justify-center rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 ${
-                                canSend
+                            onClick={() => void handleSubmit()}
+                            className={`flex h-9 w-9 items-center justify-center rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 ${canSend
                                     ? 'bg-primary text-white hover:bg-primary/90'
                                     : 'cursor-not-allowed bg-muted text-muted-foreground opacity-60'
-                            }`}
+                                }`}
                         >
                             <Icon icon="mdi:arrow-up" className="h-5 w-5" />
                         </button>
                     </div>
                 </div>
             </div>
+
+            {(status !== 'idle' || progress.length > 0 || result || error) && (
+                <div className="w-full space-y-2 rounded-2xl border border-secondary/20 bg-white p-4 text-sm dark:bg-dark">
+                    {status === 'running' && <div className="text-muted-foreground">running…</div>}
+                    {progress.map((node, i) => (
+                        <div key={i} className="text-[#172033] dark:text-white">
+                            progress: {node}
+                        </div>
+                    ))}
+                    {result && (
+                        <div className="rounded-lg bg-muted/40 p-3">
+                            <div className="text-xs text-muted-foreground">via {result.route ?? 'default'}</div>
+                            <div className="mt-1 whitespace-pre-wrap text-[#172033] dark:text-white">
+                                {result.answer}
+                            </div>
+                        </div>
+                    )}
+                    {error && <div className="text-red-600">error: {error}</div>}
+                </div>
+            )}
 
             <div className="flex flex-wrap items-center justify-center gap-2">
                 {QUICK_STARTS.map((item) => (
