@@ -1,5 +1,4 @@
 import SidebarContent from './sidebaritems';
-import SimpleBar from 'simplebar-react';
 import { Icon } from '@iconify/react';
 import rocket from 'src/assets/images/backgrounds/rocket.png';
 import FullLogo from '../shared/logo/FullLogo';
@@ -8,6 +7,7 @@ import { Button } from 'src/components/ui/button';
 import { useTheme } from 'src/components/provider/theme-provider';
 import { AMLogo, AMMenu, AMMenuItem, AMSidebar, AMSubmenu } from 'tailwind-sidebar';
 import 'tailwind-sidebar/styles.css';
+import Profile from '../header/Profile';
 
 interface SidebarItemType {
     heading?: string
@@ -110,46 +110,48 @@ const SidebarLayout = ({ onClose }: { onClose?: () => void }) => {
             width={'270px'}
             showTrigger={false}
             mode={sidebarMode}
-            className="fixed left-0 top-0 border border-border dark:border-border bg-sidebar dark:bg-sidebar z-10 h-screen"
+            className="fixed left-0 top-0 z-10 flex h-screen flex-col overflow-hidden border border-border bg-sidebar dark:border-border dark:bg-sidebar"
         >
-            {/* Logo */}
-            <div className="px-6 flex items-center brand-logo overflow-hidden">
-                <AMLogo component={Link} href="/app" img="">
-                    <FullLogo />
-                </AMLogo>
-            </div>
+            <div className="flex h-screen min-h-0 w-full flex-col overflow-hidden">
+                <div className="flex h-[100px] shrink-0 items-center px-6 pt-4 brand-logo">
+                    <AMLogo component={Link} href="/app" img="">
+                        <FullLogo />
+                    </AMLogo>
+                </div>
 
-            {/* Sidebar items */}
-
-            <SimpleBar className="h-[calc(100vh-100px)]">
-                <div className="px-6">
-                    {SidebarContent.map((section, index) => (
-                        <div key={index}>
-                            {renderSidebarItems(
-                                [
-                                    ...(section.heading ? [{ heading: section.heading }] : []),
-                                    ...(section.children || []),
-                                ],
-                                pathname,
-                                onClose,
-                            )}
-                        </div>
-                    ))}
-
-                    {/* Promo Section */}
-                    <div className="mt-9 overflow-hidden">
-                        <div className="flex w-full bg-lightprimary rounded-lg p-6">
-                            <div className="lg:w-1/2 w-full">
-                                <h5 className="text-base text-sidebar-foreground">Mobile App</h5>
-                                <Button className="whitespace-nowrap mt-2 text-[13px]">Get Android</Button>
+                <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+                    <div className="px-6">
+                        {SidebarContent.map((section, index) => (
+                            <div key={index}>
+                                {renderSidebarItems(
+                                    [
+                                        ...(section.heading ? [{ heading: section.heading }] : []),
+                                        ...(section.children || []),
+                                    ],
+                                    pathname,
+                                    onClose,
+                                )}
                             </div>
-                            <div className="lg:w-1/2 w-full -mt-4 ml-[26px] scale-[1.2] shrink-0">
-                                <img src={rocket} alt="rocket" />
+                        ))}
+
+                        {/* Promo Section */}
+                        <div className="mt-9 overflow-hidden">
+                            <div className="flex w-full bg-lightprimary rounded-lg p-6">
+                                <div className="lg:w-1/2 w-full">
+                                    <h5 className="text-base text-sidebar-foreground">Mobile App</h5>
+                                    <Button className="whitespace-nowrap mt-2 text-[13px]">Get Android</Button>
+                                </div>
+                                <div className="lg:w-1/2 w-full -mt-4 ml-[26px] scale-[1.2] shrink-0">
+                                    <img src={rocket} alt="rocket" />
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
-            </SimpleBar>
+                <div className="mt-auto flex h-[72px] shrink-0 items-center border-t border-border bg-sidebar px-4 dark:bg-sidebar">
+                    <Profile variant="sidebar" />
+                </div>
+            </div>
         </AMSidebar>
     );
 };
