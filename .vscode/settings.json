@@ -2,12 +2,9 @@
     "files.exclude": {
         "**/__pycache__": true,
 		"**/__*__": true,
-        ".venv": true,
-		".fastapicloud": true,
-        "v12": true,
+        "**/.venv": true,
         ".vscode": true,
         "**/node_modules": true,
-        "e2e": true,
         "LICENSE": true,
         ".eslintrc.cjs": true,
         "desktop.ini": true

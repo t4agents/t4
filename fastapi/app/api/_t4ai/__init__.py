@@ -1,6 +1,6 @@
 from fastapi import APIRouter
 
-from .t4ai_sse import rouSSE
+from .t4ai_api_sse import rouSSE
 
 rouT4AI = APIRouter()
 

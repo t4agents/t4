@@ -9,10 +9,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 RUN_EVENT_SCHEMA_PATH = ROOT / "contracts" / "run_event_v1.json"
-RUN_EVENT_PYTHON_PATH = ROOT / "fastapi" / "src" / "_events" / "generated" / "run_event_v1.py"
+RUN_EVENT_PYTHON_PATH = ROOT / "fastapi" / "app" / "_events" / "generated" / "run_event_v1.py"
 RUN_EVENT_TYPESCRIPT_PATH = (ROOT / "react" / "src" / "types" / "generated" / "run-event-v1.ts")
 TOOL_RESULT_SCHEMA_PATH = ROOT / "contracts" / "tool_result_v1.json"
-TOOL_RESULT_PYTHON_PATH = ROOT / "fastapi" / "_tools" / "generated" / "tool_result_v1.py"
+TOOL_RESULT_PYTHON_PATH = ROOT / "fastapi" / "app" / "_tools" / "generated" / "tool_result_v1.py"
 TOOL_RESULT_TYPESCRIPT_PATH = (ROOT / "react" / "src" / "types" / "generated" / "tool-result-v1.ts")
 
 
@@ -50,7 +50,7 @@ def render_python(schema: dict) -> str:
 
             from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-            from fastapi._threads.contracts import ThreadId
+            from app._threads.contracts import ThreadId
 
 
             class RunEventType(StrEnum):

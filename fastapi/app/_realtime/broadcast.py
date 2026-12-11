@@ -1,8 +1,9 @@
 # app/broadcast.py
 import asyncio
 from uuid import UUID
+from app._events.generated.run_event_v1 import RunEventV1
 
-_subscribers: dict[UUID, set[asyncio.Queue]] = {}
+_subscribers: dict[UUID, set[asyncio.Queue[RunEventV1]]] = {}
 
 def subscribe(run_id: UUID) -> asyncio.Queue:
     q: asyncio.Queue = asyncio.Queue(maxsize=1000)
@@ -16,7 +17,7 @@ def unsubscribe(run_id: UUID, q: asyncio.Queue) -> None:
         if not s:
             _subscribers.pop(run_id, None)
 
-def publish(run_id: UUID, event: dict) -> None:
+def publish(run_id: UUID, event: RunEventV1) -> None:
     for q in list(_subscribers.get(run_id, ())):
         try:
             q.put_nowait(event)
