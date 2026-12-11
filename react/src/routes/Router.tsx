@@ -32,9 +32,9 @@ const BlankLayout = Loadable(lazy(() => import('../_layouts/BlankLayout')));
 const MarketingHome = Loadable(lazy(() => import('src/_marketing/MarketingHome')));
 
 /* =========================Dashboard========================= */
-// const Modern = Loadable(lazy(() => import('src/overview/Overview')));
-import WorkspacePage from 'src/pages/WorkspacePage';
-const Modern = Loadable(lazy(() => import('src/pages/WorkspacePage')));
+const Modern = Loadable(lazy(() => import('src/overview/Overview')));
+// import WorkspacePage from 'src/pages/WorkspacePage';
+// const Modern = Loadable(lazy(() => import('src/pages/WorkspacePage')));
 /* =========================Pages========================= */
 const UserProfile = Loadable(lazy(() => import('src/settings/me/Me')));
 const Clients = Loadable(lazy(() => import('src/settings/clients/Clients')));

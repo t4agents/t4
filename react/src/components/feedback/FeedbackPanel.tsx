@@ -3,7 +3,7 @@ import { Icon } from '@iconify/react';
 import { Button } from 'src/components/ui/button';
 import { Checkbox } from 'src/components/ui/checkbox';
 import { Textarea } from 'src/components/ui/textarea';
-import { feedbackAPI } from 'src/ai/feedback/ai-feedback-api';
+import { feedbackAPI } from 'src/components/feedback/ai-feedback-api';
 import { PayrollHistoryResponse } from 'src/accounting/history/payroll-history-api';
 import { formatDate } from 'src/core/format';
 
