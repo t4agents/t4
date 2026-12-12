@@ -284,7 +284,7 @@ const Overview = () => {
     return (
         <div className="flex h-full w-full overflow-hidden">
             <section className="flex h-full min-h-0 min-w-0 flex-1 flex-col">
-                <header className="sticky top-0 z-10 flex h-20 shrink-0 items-start justify-between gap-3 border-b border-secondary/20 bg-white px-6 py-4 dark:bg-dark">
+                <header className="sticky top-0 z-10 flex h-20 shrink-0 items-center justify-between gap-3 border-b border-secondary/20 bg-white px-6 py-4 dark:bg-dark">
                     <div>
                         <h2 className="text-base font-semibold text-[#172033] dark:text-white">
                             {turns.length > 0 ? 'Knowledge Chat' : 'New chat'}
