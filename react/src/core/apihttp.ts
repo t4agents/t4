@@ -4,7 +4,7 @@ import { notifyToast } from 'src/core/toast';
 import { waitForAuthReady } from 'src/store/auth-store';
 
 const API_BASE_URL = config.api.baseUrl;
-const API_T4AI_URL = config.api.t4aiURL;
+const API_T4AI_URL = config.api.t4aiUrl;
 
 type ApiFetchOptions = RequestInit & {
     baseUrl?: string;
@@ -54,7 +54,7 @@ export async function apiFetch(path: string, options: ApiFetchOptions = {}): Pro
 }
 
 export async function apiFetchT4AI(path: string, options: RequestInit = {}): Promise<Response> {
-    return apiFetch(path, { ...options, baseUrl: API_T4AI_URL });
+    return apiFetchT4AI(path, { ...options, baseUrl: API_T4AI_URL });
 }
 
 export async function apiGetJson<T>(path: string): Promise<T> {

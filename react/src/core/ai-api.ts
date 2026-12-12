@@ -21,7 +21,7 @@ export const aiAPI = {
         const { run_id } = (await created.json()) as { run_id: string };
 
         // ② 订阅事件流
-        const res = await apiFetch(`/runs/${run_id}/events`, {
+        const res = await apiFetchT4AI(`/runs/${run_id}/events`, {
             method: 'GET',
             headers: { Accept: 'text/event-stream' },
         });

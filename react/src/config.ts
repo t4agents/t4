@@ -9,7 +9,7 @@ export const config = {
     // API Configuration
     api: {
         baseUrl: import.meta.env.VITE_CORE_API,
-        t4aiURL: import.meta.env.VITE_T4UI_API,
+        t4aiUrl: import.meta.env.VITE_T4AI_API,
     },
 
     // Pagination defaults

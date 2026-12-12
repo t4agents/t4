@@ -2,7 +2,7 @@ import { useMemo, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import { Icon } from '@iconify/react/dist/iconify.js';
 import quickStarts from 'src/assets/json/quick_starts.json';
-import { aiAPI } from 'src/core/ai-api';
+import { sseAPI } from 'src/core/api_sse';
 import KnowledgeNetworksPanel from '../_layouts/rightpane/KnowledgeNetworksPanel';
 
 type QuickStart = {
@@ -65,7 +65,7 @@ const Overview = () => {
         setError(null);
 
         try {
-            await aiAPI.postRequest(message, (event, data) => {
+            await sseAPI.postRequest(message, (event, data) => {
                 switch (event) {
                     case 'run.started':
                         break;
