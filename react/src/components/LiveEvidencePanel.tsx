@@ -470,7 +470,7 @@ export default function LiveEvidencePanel({
                                         <span className="shrink-0 text-xs text-muted-foreground">
                                             {fmtDuration(item.durationMs)}
                                             {item.resultSize !== null &&
-                                                `${item.durationMs !== null ? ' · ' : ''}${fmtBytes(item.resultSize)}`}
+                                                `${item.durationMs !== null ? ' · ' : ''}${fmtBytes(item.resultSize ?? 0)}`}
                                         </span>
                                     )}
                                 </article>

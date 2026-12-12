@@ -1,3 +1,4 @@
+# POST /runs → create_run(存 runs 表) → spawn(后台 task) → run_request(agent.astream) → 流式事件
 # app/runner.py
 import asyncio
 import logging

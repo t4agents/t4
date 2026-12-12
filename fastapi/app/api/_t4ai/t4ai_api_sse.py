@@ -1,5 +1,5 @@
 # app/api.py
-from uuid import UUID
+import uuid
 from fastapi import APIRouter, Header, HTTPException
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
@@ -9,7 +9,7 @@ from app.db.repo.t4ai_repo_store import TERMINAL, create_run, fetch_events, get_
 from app._realtime.broadcast import subscribe, unsubscribe
 from app._workers.t4ai_runner import cancel, spawn
 from app._events.emitter import sse_frame
-from app._events.emitter import make_event, RunEventType
+from app._events.emitter import RunEventType
 from app._events.generated.run_event_v1 import RunEventV1
 
 rouSSE = APIRouter()
@@ -20,8 +20,6 @@ class RunCreate(BaseModel):
     idempotency_key: str | None = None
     on_disconnect: str = "continue"
 
-
-import uuid
 
 @rouSSE.post("/runs")
 async def create(body: RunCreate):
@@ -34,9 +32,10 @@ async def create(body: RunCreate):
         spawn(run_id, thread_id, body.query)        # ③ 传给后台 task
     return {"run_id": run_id, "created": created}
 
+
 @rouSSE.get("/runs/{run_id}/events")
 async def events(
-    run_id: UUID,
+    run_id: uuid.UUID,
     last_event_id: str | None = Header(default=None, alias="Last-Event-ID"),
 ):
     run = await get_run(run_id)
@@ -90,6 +89,6 @@ async def events(
 
 
 @rouSSE.delete("/runs/{run_id}")
-async def cancel_run(run_id: UUID):
+async def cancel_run(run_id: uuid.UUID):
     cancel(run_id)
     return {"ok": True}
