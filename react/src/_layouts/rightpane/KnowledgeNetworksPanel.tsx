@@ -5,7 +5,7 @@ type RunStatus = 'idle' | 'running' | 'done' | 'error';
 interface KnowledgeNetworksPanelProps {
     status: RunStatus;
     progress: string[];
-    route?: string;
+    result: { route?: string; answer?: string } | null;
     error: string | null;
 }
 
@@ -65,10 +65,22 @@ function NetworkIllustration() {
 export default function KnowledgeNetworksPanel({
     status,
     progress,
-    route,
+    result,
     error,
 }: KnowledgeNetworksPanelProps) {
     const statusDetail = statusDetails[status];
+    const progressOutput = progress.length > 0 && (
+        <div className="mt-5 space-y-3">
+            {progress.map((step, index) => (
+                <div key={`${step}:${index}`} className="flex items-start gap-2">
+                    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+                        <Icon icon="mdi:circle-small" className="h-4 w-4" />
+                    </span>
+                    <span className="text-xs text-[#172033] dark:text-white">{step}</span>
+                </div>
+            ))}
+        </div>
+    );
 
     return (
         <aside className="fixed right-0 top-0 z-50 hidden h-screen w-[300px] shrink-0 flex-col overflow-y-auto border-l border-secondary/20 bg-white dark:bg-dark lg:flex">
@@ -117,50 +129,44 @@ export default function KnowledgeNetworksPanel({
                         <p className="mt-2 text-center text-xs leading-5 text-muted-foreground">
                             Live retrieval activity will appear here as it arrives.
                         </p>
-                        <div className="mt-5 space-y-3">
-                            {progress.length ? (
-                                progress.map((step, index) => (
-                                    <div key={`${step}:${index}`} className="flex items-start gap-2">
-                                        <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
-                                            <Icon icon="mdi:circle-small" className="h-4 w-4" />
-                                        </span>
-                                        <span className="text-xs text-[#172033] dark:text-white">
-                                            {step}
-                                        </span>
-                                    </div>
-                                ))
-                            ) : (
-                                <div className="flex items-center justify-center gap-2 text-xs text-muted-foreground">
-                                    <Icon icon="mdi:loading" className="h-4 w-4 animate-spin" />
-                                    Waiting for retrieval steps…
-                                </div>
-                            )}
-                        </div>
+                        {progressOutput || (
+                            <div className="mt-5 flex items-center justify-center gap-2 text-xs text-muted-foreground">
+                                <Icon icon="mdi:loading" className="h-4 w-4 animate-spin" />
+                                Waiting for retrieval steps…
+                            </div>
+                        )}
                     </section>
                 )}
 
                 {status === 'done' && (
-                    <>
-                        <h3 className="text-sm font-semibold text-[#172033] dark:text-white">
+                    <section className="w-full text-left" aria-live="polite">
+                        <h3 className="text-center text-sm font-semibold text-[#172033] dark:text-white">
                             Answer ready.
                         </h3>
-                        <p className="mt-2 max-w-[230px] text-xs leading-5 text-muted-foreground">
-                            {route ? `Completed with ${route}.` : 'The response has completed.'}
-                            {progress.length > 0 &&
-                                ` ${progress.length} retrieval step${progress.length === 1 ? '' : 's'} recorded.`}
+                        <p className="mt-2 text-center text-xs leading-5 text-muted-foreground">
+                            {result?.route
+                                ? `Completed with ${result.route}.`
+                                : 'The response has completed.'}
                         </p>
-                    </>
+                        {result?.answer && (
+                            <div className="mt-5 rounded-lg bg-muted/40 p-3 text-xs leading-5 text-[#172033] dark:text-white">
+                                <div className="whitespace-pre-wrap">{result.answer}</div>
+                            </div>
+                        )}
+                        {progressOutput}
+                    </section>
                 )}
 
                 {status === 'error' && (
-                    <>
+                    <section className="w-full text-left" aria-live="polite">
                         <h3 className="text-sm font-semibold text-[#172033] dark:text-white">
                             Request not completed.
                         </h3>
                         <p className="mt-2 max-w-[230px] break-words text-xs leading-5 text-error">
                             {error || 'An unexpected error occurred.'}
                         </p>
-                    </>
+                        {progressOutput}
+                    </section>
                 )}
             </div>
         </aside>

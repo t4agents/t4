@@ -152,26 +152,6 @@ const Overview = () => {
                             </div>
                         </div>
 
-                        {(status !== 'idle' || progress.length > 0 || result || error) && (
-                            <div className="w-full space-y-2 rounded-2xl border border-secondary/20 bg-white p-4 text-sm dark:bg-dark">
-                                {status === 'running' && <div className="text-muted-foreground">running…</div>}
-                                {progress.map((node, i) => (
-                                    <div key={i} className="text-[#172033] dark:text-white">
-                                        progress: {node}
-                                    </div>
-                                ))}
-                                {result && (
-                                    <div className="rounded-lg bg-muted/40 p-3">
-                                        <div className="text-xs text-muted-foreground">via {result.route ?? 'default'}</div>
-                                        <div className="mt-1 whitespace-pre-wrap text-[#172033] dark:text-white">
-                                            {result.answer}
-                                        </div>
-                                    </div>
-                                )}
-                                {error && <div className="text-red-600">error: {error}</div>}
-                            </div>
-                        )}
-
                         <div className="flex flex-wrap items-center justify-center gap-2">
                             {QUICK_STARTS.map((item) => (
                                 <button
@@ -193,7 +173,7 @@ const Overview = () => {
                 <KnowledgeNetworksPanel
                     status={status}
                     progress={progress}
-                    route={result?.route}
+                    result={result}
                     error={error}
                 />
             </div>
