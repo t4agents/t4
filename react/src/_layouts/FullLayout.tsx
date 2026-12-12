@@ -17,7 +17,13 @@ const FullLayout: FC = () => {
 
             {/* 主区域：上下 Flex，Header 固定，内容撑满剩余空间 */}
             <div className="flex flex-col min-w-0 flex-1 h-full">
-                <Header />
+                {pathname === '/app' ? (
+                    <div className="xl:hidden">
+                        <Header />
+                    </div>
+                ) : (
+                    <Header />
+                )}
                 
                 {/* 内容区：如果是流式页面，直接撑满剩余空间，不滚动整个页面，而是内部滚动 */}
                 <div className={`flex-1 min-h-0 w-full ${isFluid ? 'overflow-hidden' : 'overflow-y-auto'}`}>

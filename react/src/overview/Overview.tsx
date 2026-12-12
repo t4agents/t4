@@ -13,6 +13,14 @@ type QuickStart = {
 
 const QUICK_STARTS: QuickStart[] = quickStarts;
 
+const WORKSPACE_TOOLS = [
+    { label: 'Smart Chat', icon: 'mdi:message-processing-outline' },
+    { label: 'Knowledge Base', icon: 'mdi:book-open-variant' },
+    { label: 'Web Research', icon: 'mdi:web' },
+    { label: 'SQL Assistant', icon: 'mdi:database' },
+    { label: 'Code Sandbox', icon: 'mdi:console-line' },
+];
+
 const getGreeting = () => {
     const hour = new Date().getHours();
     if (hour < 12) return 'Morning';
@@ -102,13 +110,61 @@ const Overview = () => {
 
     return (
         <div className="flex h-full w-full overflow-hidden">
-            <section className="flex h-full min-w-0 flex-1 flex-col">
-                <div className="flex-1 overflow-y-auto px-4 py-10 flex flex-col items-center justify-center">
+            <section className="flex h-full min-h-0 min-w-0 flex-1 flex-col">
+                <header className="sticky top-0 z-10 flex shrink-0 items-start justify-between gap-3 border-b border-secondary/20 bg-white px-6 py-4 dark:bg-dark">
+                    <div>
+                        <h2 className="text-base font-semibold text-[#172033] dark:text-white">New chat</h2>
+                        <p className="mt-1 flex items-center gap-1.5 text-xs leading-5 text-muted-foreground">
+                            <span className="h-1.5 w-1.5 rounded-full bg-success" aria-hidden="true" />
+                            veriRAG is online · Context synced
+                        </p>
+                    </div>
+                    <span
+                        className="flex h-9 w-9 items-center justify-center rounded-lg border border-secondary/20 text-muted-foreground"
+                        aria-hidden="true"
+                    >
+                        <Icon icon="mdi:history" className="h-5 w-5" />
+                    </span>
+                </header>
+
+                <div className="flex min-h-0 flex-1 items-center justify-center overflow-y-auto px-4 py-10">
                     <div className="mx-auto flex w-full max-w-3xl flex-col items-center gap-8">
                         <h1 className="text-center text-3xl font-semibold tracking-normal text-[#172033] dark:text-white sm:text-4xl">
                             {greeting}, how are things?
                         </h1>
 
+                        <div className="flex flex-wrap items-center justify-center gap-2">
+                            {QUICK_STARTS.map((item) => (
+                                <button
+                                    key={item.label}
+                                    type="button"
+                                    onClick={() => applyPrompt(item.prompt)}
+                                    className="flex items-center gap-1.5 rounded-lg bg-muted/60 px-3 py-1.5 text-sm text-[#172033] transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 dark:text-white"
+                                >
+                                    <Icon icon={item.icon} className="h-4 w-4" />
+                                    {item.label}
+                                </button>
+                            ))}
+                        </div>
+
+                        <div className="grid w-full grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-5">
+                            {WORKSPACE_TOOLS.map((tool) => (
+                                <div
+                                    key={tool.label}
+                                    className="flex min-h-[88px] flex-col items-center justify-center gap-2 rounded-xl border border-secondary/20 bg-white px-3 py-3 text-center dark:bg-dark"
+                                >
+                                    <Icon icon={tool.icon} className="h-5 w-5 text-primary" />
+                                    <span className="text-sm font-medium text-[#172033] dark:text-white">
+                                        {tool.label}
+                                    </span>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+
+                <div className="w-full shrink-0 px-4 pb-6">
+                    <div className="mx-auto w-full max-w-3xl">
                         <div className="w-full rounded-2xl border border-secondary/20 bg-white p-3 shadow-sm transition-colors focus-within:border-primary/50 dark:bg-dark">
                             <textarea
                                 ref={textareaRef}
@@ -151,19 +207,9 @@ const Overview = () => {
                                 </div>
                             </div>
                         </div>
-
-                        <div className="flex flex-wrap items-center justify-center gap-2">
-                            {QUICK_STARTS.map((item) => (
-                                <button
-                                    key={item.label}
-                                    type="button"
-                                    onClick={() => applyPrompt(item.prompt)}
-                                    className="flex items-center gap-1.5 rounded-lg bg-muted/60 px-3 py-1.5 text-sm text-[#172033] transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 dark:text-white"
-                                >
-                                    <Icon icon={item.icon} className="h-4 w-4" />
-                                    {item.label}
-                                </button>
-                            ))}
+                        <div className="mt-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-xs text-muted-foreground">
+                            <span>veriRAG · Credible knowledge desk</span>
+                            <span>Enter Send · Shift + Enter New line</span>
                         </div>
                     </div>
                 </div>

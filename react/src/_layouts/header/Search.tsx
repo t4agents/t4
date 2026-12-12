@@ -594,29 +594,6 @@ function Search() {
     const answerText = ragAnswer?.answer ?? searchResult?.answer ?? null;
 return (
         <div className="relative w-full">
-            <div ref={wrapperRef} className="flex items-center relative lg:w-xs mx-auto">
-                <Icon
-                    icon="solar:magnifer-linear"
-                    width="18"
-                    height="18"
-                    className="absolute left-3 top-1/2 -translate-y-1/2"
-                />
-
-                <Input
-                    placeholder="Ask AI..."
-                    className="rounded-xl pl-10"
-                    required
-                    value={query}
-                    onChange={(e) => {
-                        const next = e.target.value;
-                        setQuery(next);
-                        setIsOpen(Boolean(next.trim()));
-                    }}
-                    onFocus={() => {
-                        if (query.trim()) setIsOpen(true);
-                    }}
-                />
-            </div>
             <div
                 ref={dropdownRef}
                 className={`fixed bg-background rounded-md z-20 shadow-md border border-border ${showDropdown ? 'block' : 'hidden'
