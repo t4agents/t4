@@ -54,7 +54,19 @@ async function sseFetch(path: string, options: SseFetchOptions = {}): Promise<Re
     });
 }
 
-export type AiStreamEvent = (event: string, data: Record<string, unknown>) => void;
+export interface AiStreamEventMetadata {
+    eventId?: string;
+    sequence?: number;
+    runId?: string;
+    threadId?: string;
+    timestamp?: string;
+}
+
+export type AiStreamEvent = (
+    event: string,
+    data: Record<string, unknown>,
+    metadata: AiStreamEventMetadata,
+) => void;
 
 export const sseAPI = {
     async postRequest(text: string, onEvent: AiStreamEvent): Promise<void> {
@@ -117,11 +129,19 @@ export const sseAPI = {
                     const payload = JSON.parse(data) as Record<string, unknown>;
                     const type = typeof payload.type === 'string' ? payload.type : event;
                     const inner = (payload.data ?? {}) as Record<string, unknown>;
+                    const metadata: AiStreamEventMetadata = {
+                        eventId: typeof payload.event_id === 'string' ? payload.event_id : undefined,
+                        sequence: typeof payload.sequence === 'number' ? payload.sequence : undefined,
+                        runId: typeof payload.run_id === 'string' ? payload.run_id : undefined,
+                        threadId: typeof payload.thread_id === 'string' ? payload.thread_id : undefined,
+                        timestamp: typeof payload.timestamp === 'string' ? payload.timestamp : undefined,
+                    };
 
                     if (type === 'run.failed') {
+                        onEvent(type, inner, metadata);
                         throw new Error(String(inner.message || 'Streaming error'));
                     }
-                    onEvent(type, inner);
+                    onEvent(type, inner, metadata);
                     if (type === 'run.completed' || type === 'run.cancelled') return;
                 }
             }

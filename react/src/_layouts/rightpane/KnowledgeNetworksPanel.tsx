@@ -1,12 +1,27 @@
 import { Icon } from '@iconify/react/dist/iconify.js';
 
 type RunStatus = 'idle' | 'running' | 'done' | 'error';
+export type RunFlowStatus = 'running' | 'completed' | 'failed' | 'warning';
+
+export interface RunFlowItem {
+    id: string;
+    title: string;
+    detail?: string;
+    status: RunFlowStatus;
+}
 
 interface KnowledgeNetworksPanelProps {
     status: RunStatus;
-    progress: string[];
-    result: { route?: string; answer?: string } | null;
+    timeline: RunFlowItem[];
+    runId: string | null;
+    durationMs: number | null;
+    result: { route?: string; answer?: string; [key: string]: unknown } | null;
     error: string | null;
+}
+
+interface EvidenceSource {
+    title: string;
+    detail?: string;
 }
 
 const statusDetails: Record<RunStatus, { label: string; icon: string; className: string }> = {
@@ -21,7 +36,7 @@ const statusDetails: Record<RunStatus, { label: string; icon: string; className:
         className: 'bg-primary/10 text-primary',
     },
     done: {
-        label: 'Ready',
+        label: 'Completed',
         icon: 'mdi:check-circle',
         className: 'bg-success/10 text-success',
     },
@@ -31,6 +46,73 @@ const statusDetails: Record<RunStatus, { label: string; icon: string; className:
         className: 'bg-error/10 text-error',
     },
 };
+
+const asRecord = (value: unknown): Record<string, unknown> | null =>
+    value !== null && typeof value === 'object' && !Array.isArray(value)
+        ? (value as Record<string, unknown>)
+        : null;
+
+const stringValue = (value: unknown): string | null => {
+    if (typeof value === 'string' && value.trim()) return value;
+    if (typeof value === 'number') return String(value);
+    return null;
+};
+
+function getEvidenceSources(result: KnowledgeNetworksPanelProps['result']): EvidenceSource[] {
+    if (!result) return [];
+    const trace = asRecord(result.rag_trace) ?? asRecord(result.ragTrace);
+    const rawSources = [
+        result.citations,
+        result.references,
+        result.evidence,
+        result.retrieved_chunks,
+        trace?.retrieved_chunks,
+    ].find(Array.isArray);
+    if (!Array.isArray(rawSources)) return [];
+
+    return rawSources.flatMap((source): EvidenceSource[] => {
+        const record = asRecord(source);
+        if (!record) {
+            const title = stringValue(source);
+            return title ? [{ title }] : [];
+        }
+
+        const title =
+            stringValue(record.filename) ??
+            stringValue(record.title) ??
+            stringValue(record.source) ??
+            stringValue(record.url) ??
+            stringValue(record.name) ??
+            stringValue(record.label);
+        if (!title) return [];
+        const page = typeof record.page_number === 'number' ? `Page ${record.page_number}` : null;
+        const detail = page ?? stringValue(record.url) ?? undefined;
+        return [{ title, detail }];
+    });
+}
+
+function getConfidence(result: KnowledgeNetworksPanelProps['result']): number | null {
+    if (!result) return null;
+    const trace = asRecord(result.rag_trace) ?? asRecord(result.ragTrace);
+    const raw = result.evidence_confidence ?? trace?.evidence_confidence;
+    const value = typeof raw === 'number' ? raw : typeof raw === 'string' ? Number(raw) : Number.NaN;
+    if (!Number.isFinite(value)) return null;
+    return Math.max(0, Math.min(100, Math.round(value <= 1 ? value * 100 : value)));
+}
+
+function formatDuration(durationMs: number | null): string | null {
+    if (durationMs === null) return null;
+    return durationMs < 1000
+        ? `${Math.round(durationMs)}ms`
+        : `${(durationMs / 1000).toFixed(1)}s`;
+}
+
+function flowIcon(status: RunFlowStatus): string {
+    if (status === 'running') return 'mdi:loading';
+    if (status === 'completed') return 'mdi:check';
+    if (status === 'failed') return 'mdi:close';
+    return 'mdi:alert';
+}
 
 function NetworkIllustration() {
     return (
@@ -64,35 +146,23 @@ function NetworkIllustration() {
 
 export default function KnowledgeNetworksPanel({
     status,
-    progress,
+    timeline,
+    runId,
+    durationMs,
     result,
     error,
 }: KnowledgeNetworksPanelProps) {
     const statusDetail = statusDetails[status];
-    const progressOutput = progress.length > 0 && (
-        <div className="mt-5 space-y-3">
-            {progress.map((step, index) => (
-                <div key={`${step}:${index}`} className="flex items-start gap-2">
-                    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
-                        <Icon icon="mdi:circle-small" className="h-4 w-4" />
-                    </span>
-                    <span className="text-xs text-[#172033] dark:text-white">{step}</span>
-                </div>
-            ))}
-        </div>
-    );
+    const sources = getEvidenceSources(result);
+    const confidence = getConfidence(result);
+    const duration = formatDuration(durationMs);
 
     return (
         <aside className="fixed right-0 top-0 z-50 hidden h-screen w-[300px] shrink-0 flex-col overflow-y-auto border-l border-secondary/20 bg-white dark:bg-dark lg:flex">
-            <header className="flex items-start justify-between gap-3 border-b border-secondary/20 px-5 py-4">
-                <div>
-                    <span className="text-xs font-semibold uppercase tracking-[0.12em] text-success">
-                        Live evidence
-                    </span>
-                    <h2 className="mt-1 text-base font-semibold text-[#172033] dark:text-white">
-                        Knowledge Networks
-                    </h2>
-                </div>
+            <header className="flex h-20 shrink-0 items-center justify-between border-b border-secondary/20 px-5">
+                <span className="whitespace-nowrap text-xs font-semibold uppercase tracking-[0.12em] text-success">
+                    Live evidence
+                </span>
                 <span
                     className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-1 text-[11px] font-medium ${statusDetail.className}`}
                     role="status"
@@ -106,69 +176,137 @@ export default function KnowledgeNetworksPanel({
                 </span>
             </header>
 
-            <div className="flex flex-1 flex-col items-center justify-center px-5 py-8 text-center">
-                <NetworkIllustration />
+            {status === 'idle' ? (
+                <div className="flex flex-1 flex-col items-center justify-center px-5 py-8 text-center">
+                    <NetworkIllustration />
+                    <h3 className="text-sm font-semibold text-[#172033] dark:text-white">
+                        Wait for a question.
+                    </h3>
+                    <p className="mt-2 max-w-[230px] text-xs leading-5 text-muted-foreground">
+                        Retrieval steps, evidence confidence and references will appear here
+                        when available.
+                    </p>
+                </div>
+            ) : (
+                <div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-4" aria-live="polite">
+                    <section className="rounded-xl border border-secondary/20 p-3">
+                        <div className="mb-3 flex items-center justify-between gap-2">
+                            <div>
+                                <h3 className="text-sm font-semibold text-[#172033] dark:text-white">
+                                    This time, Agent Run
+                                </h3>
+                                {runId && (
+                                    <span className="text-xs text-muted-foreground">
+                                        {runId.replace(/^run_/, '').slice(-8)}
+                                    </span>
+                                )}
+                            </div>
+                            {duration && (
+                                <span className="shrink-0 text-xs text-muted-foreground">{duration}</span>
+                            )}
+                        </div>
 
-                {status === 'idle' && (
-                    <>
-                        <h3 className="text-sm font-semibold text-[#172033] dark:text-white">
-                            Wait for a question.
-                        </h3>
-                        <p className="mt-2 max-w-[230px] text-xs leading-5 text-muted-foreground">
-                            Retrieval steps, evidence confidence and references will appear here
-                            when available.
-                        </p>
-                    </>
-                )}
+                        <div className="space-y-3">
+                            {timeline.length > 0 ? (
+                                timeline.map((item) => (
+                                    <div key={item.id} className="flex items-start gap-2">
+                                        <span
+                                            className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${
+                                                item.status === 'running'
+                                                    ? 'bg-primary/10 text-primary'
+                                                    : item.status === 'failed'
+                                                      ? 'bg-error/10 text-error'
+                                                      : item.status === 'warning'
+                                                        ? 'bg-warning/10 text-warning'
+                                                        : 'bg-success/10 text-success'
+                                            }`}
+                                        >
+                                            <Icon
+                                                icon={flowIcon(item.status)}
+                                                className={`h-3.5 w-3.5 ${item.status === 'running' ? 'animate-spin' : ''}`}
+                                                aria-hidden="true"
+                                            />
+                                        </span>
+                                        <div className="min-w-0 flex-1">
+                                            <p className="text-xs font-medium text-[#172033] dark:text-white">
+                                                {item.title}
+                                            </p>
+                                            {item.detail && (
+                                                <p className="break-words text-xs text-muted-foreground">
+                                                    {item.detail}
+                                                </p>
+                                            )}
+                                        </div>
+                                    </div>
+                                ))
+                            ) : (
+                                <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                                    <Icon icon="mdi:loading" className="h-4 w-4 animate-spin" />
+                                    Waiting for run events…
+                                </div>
+                            )}
+                        </div>
+                        {error && <p className="mt-3 break-words text-xs text-error">{error}</p>}
+                    </section>
 
-                {status === 'running' && (
-                    <section className="w-full text-left" aria-live="polite">
-                        <h3 className="text-center text-sm font-semibold text-[#172033] dark:text-white">
-                            Following your question
-                        </h3>
-                        <p className="mt-2 text-center text-xs leading-5 text-muted-foreground">
-                            Live retrieval activity will appear here as it arrives.
-                        </p>
-                        {progressOutput || (
-                            <div className="mt-5 flex items-center justify-center gap-2 text-xs text-muted-foreground">
-                                <Icon icon="mdi:loading" className="h-4 w-4 animate-spin" />
-                                Waiting for retrieval steps…
+                    <section className="flex items-center gap-3 rounded-xl border border-secondary/20 p-3">
+                        <div
+                            className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full"
+                            style={{
+                                background: `conic-gradient(var(--primary, #5d87ff) ${confidence ?? 0}%, #e5e7eb ${confidence ?? 0}% 100%)`,
+                            }}
+                        >
+                            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-xs font-semibold text-[#172033] dark:bg-dark dark:text-white">
+                                {confidence === null ? '—' : `${confidence}%`}
+                            </div>
+                        </div>
+                        <div className="min-w-0">
+                            <h3 className="text-xs font-semibold text-[#172033] dark:text-white">
+                                Evidence Confidence
+                            </h3>
+                            <p className="mt-1 text-xs text-muted-foreground">
+                                {confidence === null
+                                    ? 'This answer is not available.'
+                                    : `${sources.length} evidence source${sources.length === 1 ? '' : 's'} found.`}
+                            </p>
+                        </div>
+                    </section>
+
+                    <section>
+                        <div className="mb-2 flex items-center justify-between gap-2">
+                            <h3 className="text-xs font-semibold text-[#172033] dark:text-white">
+                                References
+                            </h3>
+                            <span className="text-[11px] text-muted-foreground">
+                                {sources.length ? `${sources.length} available` : 'Not quoted'}
+                            </span>
+                        </div>
+                        {sources.length > 0 ? (
+                            <div className="space-y-2">
+                                {sources.map((source, index) => (
+                                    <div
+                                        key={`${source.title}:${index}`}
+                                        className="rounded-lg border border-secondary/20 p-3"
+                                    >
+                                        <p className="break-words text-xs font-medium text-[#172033] dark:text-white">
+                                            {source.title}
+                                        </p>
+                                        {source.detail && (
+                                            <p className="mt-1 break-words text-xs text-muted-foreground">
+                                                {source.detail}
+                                            </p>
+                                        )}
+                                    </div>
+                                ))}
+                            </div>
+                        ) : (
+                            <div className="rounded-lg border border-dashed border-secondary/30 p-3 text-xs text-muted-foreground">
+                                No references available for this answer.
                             </div>
                         )}
                     </section>
-                )}
-
-                {status === 'done' && (
-                    <section className="w-full text-left" aria-live="polite">
-                        <h3 className="text-center text-sm font-semibold text-[#172033] dark:text-white">
-                            Answer ready.
-                        </h3>
-                        <p className="mt-2 text-center text-xs leading-5 text-muted-foreground">
-                            {result?.route
-                                ? `Completed with ${result.route}.`
-                                : 'The response has completed.'}
-                        </p>
-                        {result?.answer && (
-                            <div className="mt-5 rounded-lg bg-muted/40 p-3 text-xs leading-5 text-[#172033] dark:text-white">
-                                <div className="whitespace-pre-wrap">{result.answer}</div>
-                            </div>
-                        )}
-                        {progressOutput}
-                    </section>
-                )}
-
-                {status === 'error' && (
-                    <section className="w-full text-left" aria-live="polite">
-                        <h3 className="text-sm font-semibold text-[#172033] dark:text-white">
-                            Request not completed.
-                        </h3>
-                        <p className="mt-2 max-w-[230px] break-words text-xs leading-5 text-error">
-                            {error || 'An unexpected error occurred.'}
-                        </p>
-                        {progressOutput}
-                    </section>
-                )}
-            </div>
+                </div>
+            )}
         </aside>
     );
 }
